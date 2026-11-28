@@ -2,127 +2,512 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Memoria 07b - Observabilidad de modelos</title>
+<title>Memoria – Práctica Observabilidad de Modelos</title>
+<meta name="author" content="Bernardo Ordás Cernadas, Enrique Rodríguez Camacho, Javier Viseras Comín">
 <style>
-  @page { size: A4; margin: 18mm 17mm; }
-  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: #222; }
-  h2, pre, table, tr { page-break-inside: avoid; }
-  h2 { page-break-after: avoid; }
-  h1 { font-size: 19pt; margin: 0 0 4px; }
-  .sub { color: #666; margin: 0 0 18px; }
-  h2 { font-size: 13pt; border-bottom: 1px solid #ccc; padding-bottom: 3px; margin: 20px 0 8px; }
-  code, pre { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; }
-  code { background: #f2f2f2; padding: 0 3px; border-radius: 3px; }
-  pre { background: #f5f5f5; border: 1px solid #e2e2e2; padding: 7px 9px; border-radius: 4px; white-space: pre-wrap; }
-  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
-  th, td { border: 1px solid #d5d5d5; padding: 4px 7px; text-align: left; vertical-align: top; }
-  th { background: #f0f0f0; }
-  figure { margin: 10px 0 16px; page-break-inside: avoid; }
-  figure { text-align: center; }
-  figcaption { text-align: left; }
-  figure img { width: 88%; border: 1px solid #ccc; }
-  figcaption { font-size: 9pt; color: #555; margin-top: 3px; }
-  ul { margin: 4px 0; padding-left: 20px; }
-  .pb { page-break-before: always; }
+@font-face { font-family: "Lora"; font-weight: 400; font-style: normal; src: url(fonts/lora-400-normal.woff); }
+@font-face { font-family: "Lora"; font-weight: 400; font-style: italic; src: url(fonts/lora-400-italic.woff); }
+@font-face { font-family: "Lora"; font-weight: 600; font-style: normal; src: url(fonts/lora-600-normal.woff); }
+@font-face { font-family: "Lora"; font-weight: 700; font-style: normal; src: url(fonts/lora-700-normal.woff); }
+
+:root { --navy: #0d2b4c; --red: #b3121c; --muted: #6b7280; --rule: #dfe3ea; }
+
+@page {
+  size: A4;
+  margin: 24mm 20mm 22mm 20mm;
+  @top-left { content: "Ingeniería de Modelos · Práctica Observabilidad de Modelos"; font: 8.5pt Inter; color: var(--muted); vertical-align: bottom; padding-bottom: 5mm; border-bottom: 0.6pt solid var(--rule); }
+  @top-right { content: string(section); font: 8.5pt Inter; color: var(--muted); vertical-align: bottom; padding-bottom: 5mm; border-bottom: 0.6pt solid var(--rule); }
+  @bottom-left { content: "Universidad Pontificia Comillas · ICAI"; font: 8.5pt Inter; color: var(--muted); }
+  @bottom-right { content: counter(page); font: bold 8.5pt Inter; color: var(--navy); }
+}
+@page cover { margin: 0; @top-left { content: none; border: 0; } @top-right { content: none; border: 0; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page toc { @top-right { content: "Índice"; } }
+
+html { font-family: "Lora", serif; font-size: 10.5pt; line-height: 1.5; color: #1f2937; }
+body { margin: 0; }
+p { margin: 0 0 8pt; text-align: justify; hyphens: auto; }
+* { hyphenate-character: "-"; }
+strong, b { font-weight: 700; color: #111827; }
+a { color: var(--navy); }
+
+h1, h2, h3, h4 { font-family: Inter, sans-serif; color: var(--navy); }
+h2 { font-size: 15pt; margin: 0 0 12pt; padding-bottom: 6pt; border-bottom: 0.8pt solid var(--rule); string-set: section attr(data-short); page-break-before: always; page-break-after: avoid; }
+h2 .num { color: var(--red); margin-right: 6pt; }
+h3 { font-size: 10.5pt; margin: 14pt 0 6pt; page-break-after: avoid; }
+
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.3pt; background: #eef1f5; color: #1f2937; padding: 0.5pt 3pt; border-radius: 2pt; hyphens: none; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.9pt; line-height: 1.45; background: #172338; color: #e5e9f0; padding: 8pt 11pt; border-radius: 3pt; margin: 4pt 0 11pt; white-space: pre-wrap; page-break-inside: avoid; }
+pre .c { color: #8b98ad; }
+pre .k { color: #f6c177; }
+.code-label { font-family: Inter, sans-serif; font-size: 7.5pt; letter-spacing: 0.6pt; text-transform: uppercase; color: var(--muted); margin: 10pt 0 2pt; }
+
+ul { margin: 2pt 0 10pt; padding-left: 14pt; }
+li { margin-bottom: 4pt; text-align: justify; hyphens: auto; }
+
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-family: Inter, sans-serif; font-size: 8.6pt; line-height: 1.4; page-break-inside: avoid; }
+th { background: var(--navy); color: #fff; text-align: left; font-weight: 600; padding: 5pt 7pt; }
+td { padding: 5pt 7pt; border-bottom: 0.6pt solid var(--rule); vertical-align: top; }
+td code { font-size: 7.8pt; }
+
+.callout { background: #fbeff0; border-left: 3pt solid var(--red); padding: 8pt 11pt; margin: 8pt 0 12pt; page-break-inside: avoid; }
+.callout .t { font-family: Inter, sans-serif; font-size: 8pt; font-weight: 700; letter-spacing: 0.8pt; text-transform: uppercase; color: var(--red); margin-bottom: 3pt; }
+.callout p { margin: 0 0 4pt; }
+.note { background: #eef3f9; border-left-color: var(--navy); }
+.note .t { color: var(--navy); }
+
+figure { margin: 8pt 0 14pt; text-align: center; page-break-inside: avoid; }
+figure img { width: 84%; border: 0.6pt solid #cfd5de; }
+figure.narrow img { width: 82%; }
+figcaption { font-family: Inter, sans-serif; font-size: 8.3pt; color: var(--muted); margin-top: 5pt; text-align: center; }
+figcaption b { color: var(--navy); }
+
+/* ---------- portada ---------- */
+.cover { page: cover; height: 297mm; position: relative; font-family: Inter, sans-serif; }
+.cover .bar-red { position: absolute; left: 0; top: 0; width: 14mm; height: 60mm; background: var(--red); }
+.cover .bar-navy { position: absolute; left: 0; top: 60mm; width: 14mm; height: 237mm; background: var(--navy); }
+.cover .inner { position: absolute; left: 34mm; right: 22mm; top: 0; bottom: 0; }
+.cover .uni { position: absolute; top: 37mm; font-weight: 700; font-size: 12pt; letter-spacing: 0.6pt; color: var(--navy); }
+.cover .school { position: absolute; top: 45mm; font-size: 9pt; color: var(--muted); }
+.cover .master { position: absolute; top: 96mm; font-weight: 700; font-size: 8.5pt; letter-spacing: 1pt; color: var(--red); }
+.cover .title { position: absolute; top: 103mm; font-family: "Inter Display", Inter, sans-serif; font-weight: 800; font-size: 36pt; line-height: 1.08; color: var(--navy); margin: 0; }
+.cover .subtitle { position: absolute; top: 140mm; right: 0; font-family: Lora, serif; font-style: italic; font-size: 12pt; line-height: 1.5; color: var(--muted); }
+.cover .rule { position: absolute; top: 162mm; width: 26mm; height: 1.2mm; background: var(--red); }
+.cover .authors-l { position: absolute; top: 205mm; font-size: 7.5pt; letter-spacing: 1.2pt; color: var(--muted); }
+.cover .authors { position: absolute; top: 211mm; font-family: Lora, serif; font-size: 11.5pt; line-height: 1.6; color: #111827; }
+.cover .meta { position: absolute; top: 243mm; left: 0; right: 0; border-top: 0.6pt solid var(--rule); padding-top: 5mm; }
+.cover .meta { display: table; width: 100%; }
+.cover .meta .m { display: table-cell; vertical-align: top; padding-right: 6mm; white-space: nowrap; }
+.cover .meta .l { font-size: 6.8pt; letter-spacing: 1.2pt; color: var(--muted); margin-bottom: 2mm; }
+.cover .meta .v { font-size: 8.8pt; color: #111827; }
+
+/* ---------- índice ---------- */
+.toc { page: toc; page-break-before: always; font-family: Inter, sans-serif; }
+.toc h1 { font-size: 15pt; margin: 0 0 16pt; }
+.toc ol { list-style: none; padding: 0; margin: 0; }
+.toc li { font-size: 9.5pt; padding: 7pt 0; border-bottom: 0.6pt solid var(--rule); margin: 0; }
+.toc li .n { color: var(--red); display: inline-block; width: 22pt; }
+.toc li a { color: #1f2937; text-decoration: none; }
+.toc li a::after { content: target-counter(attr(href), page); float: right; }
+
+/* ---------- diagrama ---------- */
+.diagram { border: 0.6pt solid #cfd5de; padding: 10pt 12pt 8pt; font-family: Inter, sans-serif; font-size: 7.6pt; text-align: left; }
+.diagram .lane { font-size: 6.6pt; letter-spacing: 1pt; color: var(--muted); margin: 0 0 5pt; }
+.diagram .row { white-space: nowrap; margin-bottom: 8pt; }
+.diagram .box { display: inline-block; vertical-align: middle; border: 0.9pt solid var(--navy); border-radius: 3pt; padding: 4pt 7pt; text-align: center; background: #fff; }
+.diagram .box b { display: block; font-size: 8pt; color: var(--navy); }
+.diagram .box span { color: var(--muted); font-size: 6.8pt; }
+.diagram .hl { border-color: var(--red); background: #fbeff0; }
+.diagram .hl b { color: var(--red); }
+.diagram .arrow { display: inline-block; vertical-align: middle; color: var(--muted); margin: 0 4pt; font-size: 9pt; }
+.diagram .group { border: 0.8pt dashed #9aa5b5; border-radius: 4pt; padding: 8pt 9pt 4pt; margin-top: 2pt; }
 </style>
 </head>
 <body>
 
-<h1>Práctica 07b: Observabilidad de modelos en GKE</h1>
-<p class="sub">MLOps · Javier Viseras · 28/11/2026 · Repositorio: <code>JVISERASS/mlops-practica-icai</code></p>
+<!-- ======================= PORTADA ======================= -->
+<section class="cover">
+  <div class="bar-red"></div><div class="bar-navy"></div>
+  <div class="inner">
+    <div class="uni">UNIVERSIDAD PONTIFICIA COMILLAS</div>
+    <div class="school">Escuela Técnica Superior de Ingeniería · ICAI</div>
+    <div class="master">MÁSTER EN INTELIGENCIA ARTIFICIAL</div>
+    <h1 class="title">Práctica Observabilidad<br>de Modelos</h1>
+    <div class="subtitle">Métricas del modelo con Managed Prometheus, registros en Cloud Logging y dashboards en Cloud Monitoring sobre GKE</div>
+    <div class="rule"></div>
+    <div class="authors-l">AUTORES</div>
+    <div class="authors">Bernardo Ordás Cernadas<br>Enrique Rodríguez Camacho<br>Javier Viseras Comín</div>
+    <div class="meta">
+      <div class="m"><div class="l">ASIGNATURA</div><div class="v">Ingeniería de Modelos</div></div>
+      <div class="m"><div class="l">UNIDAD</div><div class="v">7 · Observabilidad</div></div>
+      <div class="m"><div class="l">CURSO</div><div class="v">2026-2027</div></div>
+      <div class="m"><div class="l">FECHA</div><div class="v">28 de noviembre de 2026</div></div>
+    </div>
+  </div>
+</section>
 
-<h2>1. Objetivo</h2>
-<p>Monitorizar el modelo de clasificación Iris desplegado en Google Kubernetes Engine (GKE): exponer una métrica
-propia de predicciones, recogerla con Google Cloud Managed Service for Prometheus (GMP), consultar los logs en
-Cloud Logging y crear dashboards en Cloud Monitoring.</p>
+<!-- ======================= ÍNDICE ======================= -->
+<section class="toc">
+  <h1>Índice</h1>
+  <ol>
+    <li><span class="n">1</span><a href="#s1">Introducción y objetivos</a></li>
+    <li><span class="n">2</span><a href="#s2">Observabilidad con Managed Service for Prometheus</a></li>
+    <li><span class="n">3</span><a href="#s3">Instrumentación de la API y manifiestos</a></li>
+    <li><span class="n">4</span><a href="#s4">Despliegue en GKE</a></li>
+    <li><span class="n">5</span><a href="#s5">Métricas del modelo en Cloud Monitoring</a></li>
+    <li><span class="n">6</span><a href="#s6">Registros de la aplicación en Cloud Logging</a></li>
+    <li><span class="n">7</span><a href="#s7">Dashboards de predicciones</a></li>
+    <li><span class="n">8</span><a href="#s8">Limpieza, incidencias y conclusiones</a></li>
+  </ol>
+</section>
 
-<h2>2. Arquitectura</h2>
+<!-- ======================= 1 ======================= -->
+<h2 id="s1" data-short="1. Introducción y objetivos"><span class="num">1</span>Introducción y objetivos</h2>
+
+<p>En las prácticas anteriores montamos un pipeline de despliegue continuo con GitHub Actions: cada push entrena el
+modelo de clasificación Iris, construye dos imágenes Docker (la API Flask y la interfaz web en Streamlit), las sube al
+registro de Google Cloud y las despliega en un clúster de Kubernetes (GKE). Después añadimos el escaneo de
+vulnerabilidades con Trivy. El modelo estaba en producción, pero <strong>no sabíamos qué estaba haciendo</strong>: ni cuántas
+predicciones servía, ni de qué clase, ni si las peticiones fallaban.</p>
+
+<p>Esta práctica añade observabilidad a ese despliegue con los servicios gestionados de Google Cloud. La API expone
+una métrica propia en formato Prometheus, <strong>Google Cloud Managed Service for Prometheus</strong> (GMP) la recoge sin que
+tengamos que operar un servidor Prometheus, y la consultamos y representamos en Cloud Monitoring. Los registros de
+los pods se analizan en Cloud Logging.</p>
+
+<figure>
+<div class="diagram">
+  <div class="lane">GITHUB ACTIONS</div>
+  <div class="row">
+    <div class="box"><b>git push</b><span>rama observabilidad</span></div><span class="arrow">→</span>
+    <div class="box"><b>train-and-report</b><span>dvc repro + MLflow</span></div><span class="arrow">→</span>
+    <div class="box"><b>deploy-to-gke</b><span>build, push, kubectl apply</span></div>
+  </div>
+  <div class="group">
+    <div class="lane">CLÚSTER MLOPS-GKE-CLUSTER</div>
+    <div class="row">
+      <div class="box"><b>mlops-web</b><span>Streamlit · LoadBalancer :80</span></div><span class="arrow">→</span>
+      <div class="box hl"><b>mlops-api</b><span>Flask · /predict · /metrics</span></div><span class="arrow">←</span>
+      <div class="box hl"><b>PodMonitoring</b><span>scrape cada 30 s</span></div><span class="arrow">←</span>
+      <div class="box"><b>GMP</b><span>colector gestionado</span></div>
+    </div>
+  </div>
+  <div class="lane" style="margin-top:8pt">GOOGLE CLOUD OBSERVABILITY</div>
+  <div class="row" style="margin-bottom:2pt">
+    <div class="box"><b>Cloud Monitoring</b><span>Explorador de métricas · PromQL</span></div><span class="arrow">→</span>
+    <div class="box"><b>Dashboards</b><span>Lista principal · Indicador</span></div>
+    <span class="arrow" style="margin-left:14pt">·</span>
+    <div class="box"><b>Cloud Logging</b><span>stdout de los pods</span></div>
+  </div>
+</div>
+<figcaption><b>Figura 1.</b> Arquitectura tras la práctica. En rojo, los elementos nuevos: la API instrumentada y el recurso <code>PodMonitoring</code>.</figcaption>
+</figure>
+
+<p>Los objetivos de la práctica han sido:</p>
 <ul>
-  <li><b>CI/CD (GitHub Actions)</b>: <code>train-and-report</code> entrena con <code>dvc repro</code> y registra el experimento en MLflow (DagsHub);
-      <code>deploy-to-gke</code> construye las imágenes, las sube a <code>gcr.io</code> y aplica los manifiestos.</li>
-  <li><b>Cluster <code>mlops-gke-cluster</code></b>: <code>mlops-api</code> (Flask, servicio ClusterIP en el puerto 5000, con <code>/predict</code> y <code>/metrics</code>)
-      y <code>mlops-web</code> (Streamlit, servicio LoadBalancer en el puerto 80).</li>
-  <li><b>Métricas</b>: el <code>PodMonitoring</code> indica a GMP que haga scrape de <code>/metrics</code> cada 30 s; las series se consultan en Cloud Monitoring.</li>
-  <li><b>Logs</b>: la salida estándar de los pods llega a Cloud Logging.</li>
+  <li>Instrumentar la API con <code>prometheus-client</code> para contar las predicciones por especie y exponerlas en <code>/metrics</code>.</li>
+  <li>Declarar un recurso <code>PodMonitoring</code> para que GMP descubra los pods de la API y haga <em>scrape</em> de sus métricas.</li>
+  <li>Consultar la métrica en el Explorador de métricas con PromQL.</li>
+  <li>Filtrar los registros de la API por severidad en Cloud Logging.</li>
+  <li>Construir un dashboard con las predicciones de la última hora por especie, en formato Lista principal (Top List) e Indicador (Gauge).</li>
 </ul>
 
-<h2>3. Cambios realizados</h2>
-<ul>
-  <li><b><code>requirements.txt</code></b>: se añade <code>prometheus-client</code>.</li>
-  <li><b><code>app.py</code></b>: contador <code>iris_prediction_count</code> con la etiqueta <code>species</code>, que se incrementa en cada
-      predicción, y endpoint <code>/metrics</code> en formato Prometheus.</li>
-  <li><b><code>app.py</code> (logs)</b>: los logs se escriben en JSON por <i>stdout</i> con un campo <code>severity</code>
-      (INFO en peticiones y predicciones, WARNING en peticiones inválidas, ERROR si falta el modelo).</li>
-  <li><b><code>api-deployment.yaml</code> / <code>api-service.yaml</code></b>: el puerto 5000 pasa a llamarse <code>metrics</code>.</li>
-  <li><b><code>pod-monitoring.yaml</code></b>: recurso <code>PodMonitoring</code> que selecciona <code>app: mlops-api</code> y hace scrape de
-      <code>/metrics</code> en el puerto <code>metrics</code> cada 30 s.</li>
-  <li><b><code>.github/workflows/cml.yaml</code></b>: el job <code>deploy-to-gke</code> construye y sube las dos imágenes y aplica
-      todos los manifiestos, incluido el <code>PodMonitoring</code>.</li>
-</ul>
-<p>El cluster se crea con la monitorización ya activada:</p>
-<pre>gcloud container clusters create mlops-gke-cluster --zone us-central1-a --num-nodes 2 \
-  --enable-managed-prometheus --logging=SYSTEM,WORKLOAD --monitoring=SYSTEM</pre>
+<p>Para esta práctica trabajamos sobre el fork <a href="https://github.com/JVISERASS/mlops-practica-icai">github.com/JVISERASS/mlops-practica-icai</a>
+y un proyecto de Google Cloud nuevo (<code>project-d4cbac52-8984-4ca3-a54</code>). Allí pueden consultarse el código, los
+commits, las ejecuciones de GitHub Actions y las capturas (<code>capturas/07b-observabilidad</code>).</p>
 
-<h2>4. Verificación</h2>
-<p>Con el pipeline en verde, la API responde y expone la métrica:</p>
-<pre>POST /predict {"features": [5.1, 3.5, 1.4, 0.2]}  →  {"prediction": 0, "species": "setosa"}
-GET  /metrics  →  iris_prediction_count_total{species="setosa"} 15.0
-                  iris_prediction_count_total{species="versicolor"} 13.0
-                  iris_prediction_count_total{species="virginica"} 13.0</pre>
-<p>Se realizaron más de 40 predicciones de las tres especies.</p>
 
-<h2>5. Resultados</h2>
+<!-- ======================= 2 ======================= -->
+<h2 id="s2" data-short="2. Managed Prometheus"><span class="num">2</span>Observabilidad con Managed Service for Prometheus</h2>
+
+<p>Prometheus funciona por <em>pull</em>: cada cierto intervalo pide a la aplicación su endpoint <code>/metrics</code>, que
+devuelve el valor actual de cada métrica en texto plano. Gestionar un Prometheus propio en el clúster supone operar el
+servidor, su almacenamiento, Alertmanager y, a cierta escala, Thanos. <strong>Managed Service for Prometheus</strong> sustituye todo
+eso por un servicio gestionado: GKE despliega unos colectores en cada nodo y las series se almacenan en Monarch, el
+mismo backend que Cloud Monitoring.</p>
+
+<h3>Cómo descubre GMP qué tiene que leer</h3>
+<p>No se edita ningún fichero <code>prometheus.yml</code>. Los objetivos se declaran con recursos de Kubernetes (CRD) que
+instala GKE al activar GMP:</p>
+
+<table>
+  <tr><th style="width:28%">Recurso</th><th>Alcance</th></tr>
+  <tr><td><code>PodMonitoring</code></td><td>Pods de un namespace que coinciden con un selector de etiquetas. Es el que usamos para la API.</td></tr>
+  <tr><td><code>ClusterPodMonitoring</code></td><td>Lo mismo, pero en todo el clúster, sin limitarse a un namespace.</td></tr>
+</table>
+
+<p>Cada 30 segundos, el colector busca los pods que encajan con el selector y llama al puerto y la ruta indicados.
+Las métricas llegan a Cloud Monitoring con el prefijo <code>prometheus.googleapis.com/</code> y un sufijo con su tipo; nuestro
+contador aparece como <code>prometheus.googleapis.com/iris_prediction_count_total/counter</code>, sobre el tipo de recurso
+<em>Prometheus Target</em>. Además, puede consultarse directamente con PromQL desde el Explorador de métricas, los
+dashboards o la API HTTP compatible con Prometheus.</p>
+
+<h3>Activación en el clúster</h3>
+<p>El enunciado parte de un clúster ya creado y activa la observabilidad con <code>gcloud container clusters update</code>.
+Como teníamos que crear el clúster de nuevo, lo hicimos directamente con las opciones necesarias:</p>
+
+<div class="code-label">Terminal local · gcloud</div>
+<pre>$ gcloud container clusters create mlops-gke-cluster --zone us-central1-a --num-nodes 2 \
+    <span class="k">--enable-managed-prometheus --logging=SYSTEM,WORKLOAD</span> --monitoring=SYSTEM</pre>
+
+<p><code>--logging=SYSTEM,WORKLOAD</code> envía a Cloud Logging tanto los registros del sistema como los de nuestros
+contenedores; sin <code>WORKLOAD</code> la sección 6 no tendría datos.</p>
+
+<!-- ======================= 3 ======================= -->
+<h2 id="s3" data-short="3. Instrumentación de la API"><span class="num">3</span>Instrumentación de la API y manifiestos</h2>
+
+<h3>Métrica de predicciones por especie</h3>
+<p>Añadimos <code>prometheus-client</code> a <code>requirements.txt</code> y modificamos <code>app.py</code>. La métrica es un
+<code>Counter</code>: solo sube, y Prometheus calcula los incrementos entre lecturas. La etiqueta <code>species</code> crea una
+serie por clase, y el endpoint <code>/metrics</code> devuelve todas las series en el formato de exposición de Prometheus.</p>
+
+<div class="code-label">app.py (extracto)</div>
+<pre>from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
+
+PREDICTION_COUNTER = Counter(
+    'iris_prediction_count',
+    'Contador de predicciones del modelo Iris por especie',
+    ['species']
+)
+
+@app.route('/metrics')
+def metrics():
+    return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
+
+<span class="c"># dentro de /predict, tras model.predict(...)</span>
+species_map = {0: 'setosa', 1: 'versicolor', 2: 'virginica'}
+predicted_species = species_map.get(prediction_int, 'unknown')
+<span class="k">PREDICTION_COUNTER.labels(species=predicted_species).inc()</span>
+return jsonify({'prediction': prediction_int, 'species': predicted_species})</pre>
+
+<p>La librería añade el sufijo <code>_total</code> a los contadores, así que la serie que se expone es
+<code>iris_prediction_count_total</code>, y crea también <code>iris_prediction_count_created</code> con la marca de tiempo de
+creación de cada serie.</p>
+
+<h3>Puerto con nombre y PodMonitoring</h3>
+<p>El <code>PodMonitoring</code> referencia el puerto por nombre, no por número. Por eso, en <code>api-deployment.yaml</code> y
+<code>api-service.yaml</code> el puerto 5000 pasa a llamarse <code>metrics</code>. El nuevo fichero
+<code>pod-monitoring.yaml</code> selecciona los pods con la etiqueta <code>app: mlops-api</code>, la misma del Deployment:</p>
+
+<div class="code-label">pod-monitoring.yaml</div>
+<pre>apiVersion: monitoring.googleapis.com/v1
+kind: PodMonitoring
+metadata:
+  name: mlops-api-pod-monitor
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      <span class="k">app: mlops-api</span>          <span class="c"># etiquetas del pod de la API</span>
+  endpoints:
+    - port: <span class="k">metrics</span>             <span class="c"># nombre del containerPort</span>
+      path: /metrics
+      interval: 30s</pre>
+
+<h3>Workflow</h3>
+<p>El job <code>deploy-to-gke</code> aplica el <code>PodMonitoring</code> junto al resto de manifiestos. Al final fuerza un
+<code>rollout restart</code> para que los pods descarguen la imagen <code>latest</code> recién subida y espera a que terminen de
+arrancar; así, si un pod no arranca, el workflow falla en vez de terminar en verde.</p>
+
+<div class="code-label">.github/workflows/cml.yaml · job deploy-to-gke (extracto)</div>
+<pre>- name: Deploy to GKE
+  run: |
+    sed -i "s|gcr.io/[^/]*/|gcr.io/${{ vars.GCP_PROJECT_ID }}/|" api-deployment.yaml web-deployment.yaml
+    kubectl apply -f api-deployment.yaml
+    kubectl apply -f api-service.yaml
+    <span class="k">kubectl apply -f pod-monitoring.yaml</span>
+    kubectl apply -f web-deployment.yaml
+    kubectl apply -f web-service.yaml
+    kubectl rollout restart deployment/mlops-api-deployment deployment/mlops-web-deployment
+    kubectl rollout status deployment/mlops-api-deployment --timeout=300s
+    kubectl rollout status deployment/mlops-web-deployment --timeout=300s</pre>
+
+<p>El <code>sed</code> sustituye el proyecto en la ruta de las imágenes por la variable <code>GCP_PROJECT_ID</code> del
+repositorio, de modo que los manifiestos funcionan en cualquier proyecto sin editarlos a mano.</p>
+
+<!-- ======================= 4 ======================= -->
+<h2 id="s4" data-short="4. Despliegue en GKE"><span class="num">4</span>Despliegue en GKE</h2>
+
+<p>Además del clúster, el nuevo proyecto necesitaba la misma preparación que en la práctica de Kubernetes: habilitar
+las APIs de Kubernetes Engine, Artifact Registry, Monitoring y Logging; crear una cuenta de servicio para GitHub
+Actions con los roles de administrador de Kubernetes Engine, de Artifact Registry y de Storage; y dar a la cuenta de
+los nodos el rol <code>artifactregistry.reader</code> para que puedan descargar las imágenes. En el repositorio se definieron las
+variables <code>GCP_PROJECT_ID</code>, <code>GKE_CLUSTER</code> y <code>GKE_ZONE</code>, y los secretos <code>GCP_SA_KEY</code>,
+<code>DAGSHUB_USERNAME</code>, <code>DAGSHUB_API_KEY</code> y <code>MLFLOW_TRACKING_URI</code>.</p>
+
+<div class="callout">
+  <div class="t">Incidencia: creación de claves bloqueada por la organización</div>
+  <p>Al generar la clave JSON de la cuenta de servicio, <code>gcloud</code> la rechazó por la restricción
+  <code>constraints/iam.disableServiceAccountKeyCreation</code>, que Google activa por defecto en las organizaciones nuevas.
+  Nos asignamos el rol de administrador de políticas en la organización y desactivamos la restricción <strong>solo para este
+  proyecto</strong>. La alternativa recomendada por Google sería Workload Identity Federation, que evita guardar claves en
+  GitHub, pero habría supuesto cambiar la autenticación que usa el enunciado.</p>
+</div>
+
+<p>Con todo configurado, el workflow terminó en verde: entrenamiento, construcción y subida de las dos imágenes,
+y despliegue. El estado del clúster tras el despliegue:</p>
+
+<div class="code-label">Terminal local · kubectl</div>
+<pre>$ kubectl get pods,svc,podmonitoring
+NAME                                        READY   STATUS    RESTARTS   AGE
+pod/mlops-api-deployment-656bcfcb68-v2bhd   1/1     Running   0          46s
+pod/mlops-web-deployment-fb7ccb5d5-lj56h    1/1     Running   0          46s
+
+NAME                        TYPE           CLUSTER-IP      EXTERNAL-IP      PORT(S)
+service/mlops-api-service   ClusterIP      34.118.229.36   &lt;none&gt;           5000/TCP
+service/mlops-web-service   LoadBalancer   34.118.229.15   136.113.195.21   80:32281/TCP
+
+NAME                                                            AGE
+podmonitoring.monitoring.googleapis.com/mlops-api-pod-monitor   48s</pre>
+
+<p>La API solo es accesible dentro del clúster (<code>ClusterIP</code>), así que la probamos con un
+<code>kubectl port-forward</code>. La respuesta ya incluye la especie, y <code>/metrics</code> expone el contador. En total se
+hicieron 41 predicciones de las tres especies, por encima de las 20 que pide el enunciado:</p>
+
+<div class="code-label">Terminal local · port-forward a mlops-api-service</div>
+<pre>$ curl -X POST -H "Content-Type: application/json" \
+    -d '{"features": [5.1, 3.5, 1.4, 0.2]}' http://localhost:5055/predict
+{"prediction":0,"species":"setosa"}
+
+$ curl -s http://localhost:5055/metrics | grep iris_prediction_count_total
+iris_prediction_count_total{species="setosa"} 15.0
+iris_prediction_count_total{species="versicolor"} 13.0
+iris_prediction_count_total{species="virginica"} 13.0</pre>
+
+<!-- ======================= 5 ======================= -->
+<h2 id="s5" data-short="5. Métricas del modelo"><span class="num">5</span>Métricas del modelo en Cloud Monitoring</h2>
+
+<p>Tras unos minutos, las series aparecieron en el Explorador de métricas. Usamos el editor en modo PromQL con la
+consulta del enunciado, que suma el contador agrupando por la etiqueta <code>species</code>:</p>
+
+<div class="code-label">PromQL</div>
+<pre>sum by (species) (iris_prediction_count_total)</pre>
 
 <figure>
   <img src="../capturas/07b-observabilidad/01-metrics-explorer-promql.png" alt="">
-  <figcaption>Figura 1. Metrics Explorer con la consulta PromQL <code>sum by (species) (iris_prediction_count_total)</code>: una serie por especie.</figcaption>
+  <figcaption><b>Figura 2.</b> Explorador de métricas con la consulta PromQL. GMP convierte la etiqueta <code>species</code> en un campo de agrupación: una serie por especie.</figcaption>
 </figure>
 
-<figure>
-  <img src="../capturas/07b-observabilidad/04-dashboard-gauge-y-toplist.png" alt="">
-  <figcaption>Figura 2. Dashboard con un Indicador (Gauge) y una Lista principal (Top List): predicciones por especie en la última
-  hora, con alineación Delta (<code>increase(iris_prediction_count_total[1h])</code>).</figcaption>
-</figure>
+<h3>Por qué GMP muestra menos predicciones que la API</h3>
+<p>Al comparar los valores con los de <code>/metrics</code> vimos una diferencia:</p>
+
+<table>
+  <tr><th>Especie</th><th>API (<code style="background:none;color:#fff">/metrics</code>)</th><th>Managed Prometheus</th></tr>
+  <tr><td>setosa</td><td>15</td><td>14</td></tr>
+  <tr><td>versicolor</td><td>13</td><td>5</td></tr>
+  <tr><td>virginica</td><td>13</td><td>5</td></tr>
+</table>
+
+<p>No se pierden datos. Cloud Monitoring guarda los contadores como series acumulativas con un instante de inicio, y GMP
+toma la <strong>primera muestra que lee de cada serie como punto de partida</strong>. Las series de versicolor y virginica no
+existían en la primera lectura: nacieron con la primera tanda de predicciones y GMP las vio por primera vez ya con valor
+8, así que solo cuenta las 5 de la segunda tanda. Setosa ya existía, con 1, cuando empezó el <em>scrape</em>. A partir de
+ese momento los incrementos coinciden exactamente con los de la API, que es lo que importa para un contador.</p>
+
+<!-- ======================= 6 ======================= -->
+<h2 id="s6" data-short="6. Registros de la aplicación"><span class="num">6</span>Registros de la aplicación en Cloud Logging</h2>
+
+<p>El enunciado pide dos consultas en el Explorador de registros: los registros de la API con severidad
+<code>INFO</code> y un filtro personalizado con severidad <code>INFO</code> o mayor.</p>
+
+<div class="code-label">Lenguaje de consulta de Logging (LQL)</div>
+<pre>resource.type="k8s_container"
+labels."k8s-pod/app"="mlops-api"
+severity="INFO"             <span class="c"># segunda consulta: severity&gt;=INFO</span></pre>
+
+<p>GKE asigna la severidad según el canal: lo que llega por <em>stdout</em> sin formato se registra como
+<code>INFO</code> y lo que llega por <em>stderr</em>, como <code>ERROR</code>. El servidor de desarrollo de Flask (werkzeug) escribe sus
+registros en <em>stderr</em>, así que todas las peticiones aparecerían como errores aunque respondan con código 200. Para
+que la severidad refleje la real, la API emite sus registros en <strong>JSON por <em>stdout</em> con un campo
+<code>severity</code></strong>, que el agente de Cloud Logging reconoce y usa como severidad de la entrada. Configuramos el módulo <code>logging</code> de Python con un
+formateador propio. Como werkzeug usa ese mismo sistema de logging, sus registros de acceso pasan también por él:</p>
+
+<div class="code-label">app.py · registros estructurados (extracto)</div>
+<pre>class JsonFormatter(logging.Formatter):
+    def format(self, record):
+        return json.dumps({
+            <span class="k">"severity": record.levelname,</span>
+            "message": ANSI_ESCAPE.sub('', record.getMessage()),   <span class="c"># sin colores de werkzeug</span>
+            "logger": record.name,
+        }, ensure_ascii=False)
+
+handler = logging.StreamHandler(<span class="k">sys.stdout</span>)
+handler.setFormatter(JsonFormatter())
+logging.basicConfig(level=logging.INFO, handlers=[handler])
+
+logger.info("Prediccion: features=%s -&gt; %s (%d)", ...)       <span class="c"># cada predicción</span>
+logger.warning("Peticion de prediccion invalida: %s", e)      <span class="c"># entrada mal formada</span></pre>
+
+<p>También silenciamos un aviso de scikit-learn (<em>X does not have valid feature names</em>) que salía por <em>stderr</em>
+en cada predicción y que GKE habría registrado como error. Cada predicción queda ahora registrada con su especie:</p>
+
+<table>
+  <tr><th style="width:22%">Severidad</th><th>Qué se registra</th></tr>
+  <tr><td><code>INFO</code></td><td>Arranque de la API, cada petición HTTP (incluido el <em>scrape</em> de <code>/metrics</code>) y cada predicción con sus características y la especie.</td></tr>
+  <tr><td><code>WARNING</code></td><td>Peticiones de predicción inválidas, por ejemplo con un número de características distinto de 4.</td></tr>
+  <tr><td><code>ERROR</code></td><td>El modelo no se encuentra al arrancar.</td></tr>
+</table>
 
 <figure>
   <img src="../capturas/07b-observabilidad/02-logs-severity-info.png" alt="">
-  <figcaption>Figura 3. Cloud Logging, filtro <code>resource.type="k8s_container"</code>, <code>labels."k8s-pod/app"="mlops-api"</code>,
-  <code>severity="INFO"</code>.</figcaption>
+  <figcaption><b>Figura 3.</b> Consulta con <code>severity="INFO"</code> tras el cambio: 84 registros de la API, todos con severidad Información.</figcaption>
 </figure>
 
 <figure>
   <img src="../capturas/07b-observabilidad/03-logs-severity-mayor-igual-info.png" alt="">
-  <figcaption>Figura 4. Filtro personalizado <code>severity&gt;=INFO</code>: aparecen los niveles Información, Advertencia y Error.</figcaption>
+  <figcaption><b>Figura 4.</b> Filtro personalizado <code>severity&gt;=INFO</code> en la última hora: Información (85), Advertencia (1, la petición inválida de prueba) y Error (209, registros anteriores al cambio).</figcaption>
 </figure>
 
-<h2>6. Problemas encontrados</h2>
+<p>La Figura 4 recoge el antes y el después en una sola consulta: los 209 errores corresponden a los registros de la
+versión anterior de la API, que todavía entran en la ventana de la última hora.</p>
+
+<!-- ======================= 7 ======================= -->
+<h2 id="s7" data-short="7. Dashboards"><span class="num">7</span>Dashboards de predicciones</h2>
+
+<p>El último apartado pide un dashboard en Cloud Monitoring con el <strong>total de predicciones de cada especie en la última
+hora</strong>, en dos formatos: Lista principal (Top List) e Indicador (Gauge), con la función de alineación
+<strong>Delta</strong>.</p>
+
+<h3>Alineación Delta frente a Rate</h3>
+<p>Antes de dibujar una serie, Cloud Monitoring la alinea: divide el tiempo en periodos y resume cada periodo en un
+valor. Para los contadores ofrece por defecto <strong>Rate</strong>, el incremento dividido entre la duración del periodo, es decir,
+predicciones por segundo. <strong>Delta</strong> da el incremento sin dividir, el número de predicciones del periodo. Con un
+periodo de una hora, Delta responde exactamente a «cuántas predicciones de cada especie hubo en la última hora». En
+PromQL, lo equivalente es <code>increase()</code> con una ventana de una hora:</p>
+
+<div class="code-label">PromQL · Lista principal e Indicador</div>
+<pre>sum by (species) (increase(iris_prediction_count_total[1h]))</pre>
+
+<div class="callout">
+  <div class="t">Incidencia: valores en /s y paneles a cero</div>
+  <p>En el primer intento, la Lista principal mostraba <code>0.004/s</code>, <code>0.001/s</code> y <code>0.001/s</code>: se había quedado la
+  alineación por defecto (Rate). Al corregirla a Delta en el editor visual, la vista previa mostraba los conteos, pero el
+  panel ya guardado en el dashboard volvía a 0. Al guardar el widget, el periodo de alineación pasaba a
+  <em>automático</em> y se ajustaba al zoom del dashboard (1 minuto); en el último minuto no había predicciones. La
+  solución fue escribir la consulta en PromQL con la ventana fija de una hora, que el dashboard no puede modificar.</p>
+</div>
+
+<figure>
+  <img src="../capturas/07b-observabilidad/04-dashboard-gauge-y-toplist.png" alt="">
+  <figcaption><b>Figura 5.</b> Dashboard con el Indicador (arriba, uno por especie) y la Lista principal (abajo): 14 predicciones de setosa, 5 de versicolor y 5 de virginica en la última hora, igual que en el Explorador de métricas.</figcaption>
+</figure>
+
+<!-- ======================= 8 ======================= -->
+<h2 id="s8" data-short="8. Limpieza y conclusiones"><span class="num">8</span>Limpieza, incidencias y conclusiones</h2>
+
+<h3>Limpieza de recursos</h3>
+<p>Una vez tomadas las capturas, eliminamos el clúster. Con él desaparecen el balanceador de carga de la web y los dos
+nodos <code>e2-medium</code>, que son la mayor parte del coste:</p>
+
+<div class="code-label">Terminal local · gcloud</div>
+<pre>$ gcloud container clusters delete mlops-gke-cluster --zone us-central1-a --quiet</pre>
+
+<p>El job <code>deploy-to-gke</code> sigue en el workflow, así que un push sin clúster fallaría en <em>Get GKE
+credentials</em>; los commits posteriores, solo de documentación, se subieron con <code>[skip ci]</code>.</p>
+
+<h3>Incidencias</h3>
 <table>
-  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
-  <tr><td>El filtro <code>severity="INFO"</code> no devolvía nada.</td>
-      <td>Flask escribe sus logs en <i>stderr</i> y GKE clasifica todo lo de <i>stderr</i> como ERROR.</td>
-      <td>Logs en JSON por <i>stdout</i> con campo <code>severity</code>. Los Error de la Figura 4 son los logs anteriores al cambio.</td></tr>
-  <tr><td>La Lista principal mostraba valores en <code>/s</code>.</td>
-      <td>Los contadores se alinean por defecto con <i>Rate</i>.</td>
-      <td>Alineación <b>Delta</b> en ventana de 1 h (<code>increase(...[1h])</code> en PromQL).</td></tr>
-  <tr><td>El panel mostraba 0 al guardarlo en el dashboard.</td>
-      <td>El periodo de alineación pasaba a automático (1 min) y en el último minuto no había predicciones.</td>
-      <td>Fijar la ventana de 1 h en la propia consulta PromQL.</td></tr>
-  <tr><td>GMP mostraba menos predicciones que <code>/metrics</code> (14/5/5 frente a 15/13/13).</td>
-      <td>GMP toma la primera muestra de cada contador como punto de partida.</td>
-      <td>Comportamiento esperado: a partir de ahí los incrementos coinciden.</td></tr>
-  <tr><td>No se podía crear la clave JSON de la cuenta de servicio.</td>
-      <td>La política de organización <code>iam.disableServiceAccountKeyCreation</code> está activa por defecto.</td>
-      <td>Desactivarla solo a nivel de proyecto.</td></tr>
-  <tr><td>Error 403 de MLflow al entrenar en GitHub Actions.</td>
-      <td>El token no tenía permiso de escritura en el repositorio de DagsHub configurado.</td>
-      <td><code>MLFLOW_TRACKING_URI</code> apuntando a un repositorio DagsHub propio.</td></tr>
+  <tr><th style="width:26%">Incidencia</th><th style="width:37%">Causa</th><th>Solución</th></tr>
+  <tr><td>Sin acceso al proyecto de GCP anterior</td><td>Proyecto sin facturación ni permisos para la cuenta usada</td><td>Proyecto nuevo con facturación y preparación completa</td></tr>
+  <tr><td>Clave JSON bloqueada</td><td>Restricción de organización <code>iam.disableServiceAccountKeyCreation</code></td><td>Restricción desactivada solo en el proyecto</td></tr>
+  <tr><td><code>dvc pull</code> con contraseña vacía</td><td>Secreto <code>DAGSHUB_API_KEY</code> guardado vacío</td><td>Secreto vuelto a crear y <em>re-run</em> del workflow</td></tr>
+  <tr><td>GMP cuenta menos que la API</td><td>La primera muestra de cada serie es el punto de partida</td><td>Comportamiento esperado; los incrementos coinciden</td></tr>
+  <tr><td>Lista principal en <code>/s</code> o a 0</td><td>Alineación Rate por defecto y periodo automático al guardar</td><td>PromQL con <code>increase(...[1h])</code></td></tr>
 </table>
 
-<h2>7. Conclusión</h2>
-<p>El modelo queda desplegado en GKE con observabilidad completa: métricas de negocio (predicciones por especie)
-recogidas por Managed Prometheus sin operar un servidor Prometheus propio, logs estructurados filtrables por
-severidad en Cloud Logging y dashboards en Cloud Monitoring. Todo el despliegue se automatiza desde GitHub Actions.
-Al terminar, el cluster se eliminó para no generar costes.</p>
+<h3>Conclusiones</h3>
+<ul>
+  <li>Con GMP, añadir métricas de un modelo a GKE cuesta muy poco: una librería, un endpoint y un recurso
+      <code>PodMonitoring</code> de doce líneas. No hay que desplegar ni mantener Prometheus, y las métricas quedan junto a las
+      del clúster en Cloud Monitoring.</li>
+  <li>Medir las predicciones por clase es una métrica de negocio, no de infraestructura: CPU y memoria no dirían si el
+      modelo empieza a predecir siempre la misma especie. Con este contador, una deriva en la distribución de clases se
+      vería en el dashboard.</li>
+  <li>La severidad de los registros depende de cómo escribe la aplicación, no de lo que escribe. Una API que funciona bien
+      puede llenar Cloud Logging de errores falsos si escribe en <em>stderr</em>, lo que hace inútiles las alertas por severidad.
+      Los registros estructurados en JSON lo resuelven y permiten filtrar por campos.</li>
+  <li>Para interpretar bien un dashboard hay que entender la alineación: el mismo contador da respuestas distintas con
+      Rate, con Delta en periodo automático o con Delta en una hora fija.</li>
+</ul>
 
 </body>
 </html>
