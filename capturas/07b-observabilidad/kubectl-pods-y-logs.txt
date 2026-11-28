@@ -1,29 +1,29 @@
 $ kubectl get pods,svc,podmonitoring
 NAME                                        READY   STATUS    RESTARTS   AGE
-pod/mlops-api-deployment-656bcfcb68-v2bhd   1/1     Running   0          21m
-pod/mlops-web-deployment-fb7ccb5d5-lj56h    1/1     Running   0          21m
+pod/mlops-api-deployment-77848686c6-dlqgl   1/1     Running   0          24m
+pod/mlops-web-deployment-7c544dfb49-jvj96   1/1     Running   0          24m
 
 NAME                        TYPE           CLUSTER-IP      EXTERNAL-IP      PORT(S)        AGE
-service/kubernetes          ClusterIP      34.118.224.1    <none>           443/TCP        41m
-service/mlops-api-service   ClusterIP      34.118.229.36   <none>           5000/TCP       21m
-service/mlops-web-service   LoadBalancer   34.118.229.15   136.113.195.21   80:32281/TCP   21m
+service/kubernetes          ClusterIP      34.118.224.1    <none>           443/TCP        75m
+service/mlops-api-service   ClusterIP      34.118.229.36   <none>           5000/TCP       56m
+service/mlops-web-service   LoadBalancer   34.118.229.15   136.113.195.21   80:32281/TCP   56m
 
 NAME                                                            AGE
-podmonitoring.monitoring.googleapis.com/mlops-api-pod-monitor   21m
+podmonitoring.monitoring.googleapis.com/mlops-api-pod-monitor   56m
 
 $ kubectl logs -l app=mlops-api --tail=15
-10.60.0.4 - - [28/Nov/2026 15:30:05] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:30:35] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:31:05] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:31:35] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:32:05] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:32:35] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:33:05] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:33:35] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:34:05] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:34:35] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:35:05] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:35:35] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:36:05] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:36:35] "GET /metrics HTTP/1.1" 200 -
-10.60.0.4 - - [28/Nov/2026 15:37:05] "GET /metrics HTTP/1.1" 200 -
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:04:21] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:04:51] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:05:21] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:05:51] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:06:21] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:06:51] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:07:21] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:07:51] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:08:21] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:08:51] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:09:21] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:09:51] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:10:21] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:10:51] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
+{"severity": "INFO", "message": "10.60.0.4 - - [28/Nov/2026 16:11:21] \"GET /metrics HTTP/1.1\" 200 -", "logger": "werkzeug"}
