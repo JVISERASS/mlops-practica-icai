@@ -3,6 +3,6 @@ __pycache__/
 *.json
 mlruns/
 mlflow.db
-mlartifacts/
-mlflow_server.log
-confusion_matrix.png
+mlruns/
+*.pkl
+/confusion_matrix.png

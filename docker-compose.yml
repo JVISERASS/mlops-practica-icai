@@ -1,0 +1,50 @@
+services:
+  mlops-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mlops-api:latest
+    container_name: mlops-api
+    ports:
+      - "5001:5000"
+    restart: always
+
+  mlops-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    image: mlops-web:latest
+    container_name: mlops-web
+    ports:
+      - "8501:8501"
+    environment:
+      - API_URL=http://mlops-api:5000/predict
+    depends_on:
+      - mlops-api
+    restart: always
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9091:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus
+    volumes:
+      - grafana-storage:/var/lib/grafana
+      - ./grafana-provisioning:/etc/grafana/provisioning
+    restart: unless-stopped
+
+volumes:
+  grafana-storage:
