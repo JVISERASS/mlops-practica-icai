@@ -1,0 +1,31 @@
+{
+  "uid": "predicciones-iris",
+  "title": "Predicciones IRIS",
+  "tags": ["iris", "mlops"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "iris_prediction_count_total por especie",
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "iris_prediction_count_total{instance=\"mlops-api:5000\"}",
+          "legendFormat": "{{species}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "min": 0, "decimals": 0, "unit": "short" },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull"] } }
+    }
+  ]
+}

@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: mlops-web
-        image: gcr.io/mlops-icai-515816/mlops-web:latest
+        image: gcr.io/project-d4cbac52-8984-4ca3-a54/mlops-web:latest
         ports:
         - containerPort: 8501
         env:
