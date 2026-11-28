@@ -1,0 +1,29 @@
+$ kubectl get pods,svc,podmonitoring
+NAME                                        READY   STATUS    RESTARTS   AGE
+pod/mlops-api-deployment-656bcfcb68-v2bhd   1/1     Running   0          21m
+pod/mlops-web-deployment-fb7ccb5d5-lj56h    1/1     Running   0          21m
+
+NAME                        TYPE           CLUSTER-IP      EXTERNAL-IP      PORT(S)        AGE
+service/kubernetes          ClusterIP      34.118.224.1    <none>           443/TCP        41m
+service/mlops-api-service   ClusterIP      34.118.229.36   <none>           5000/TCP       21m
+service/mlops-web-service   LoadBalancer   34.118.229.15   136.113.195.21   80:32281/TCP   21m
+
+NAME                                                            AGE
+podmonitoring.monitoring.googleapis.com/mlops-api-pod-monitor   21m
+
+$ kubectl logs -l app=mlops-api --tail=15
+10.60.0.4 - - [28/Nov/2026 15:30:05] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:30:35] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:31:05] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:31:35] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:32:05] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:32:35] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:33:05] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:33:35] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:34:05] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:34:35] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:35:05] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:35:35] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:36:05] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:36:35] "GET /metrics HTTP/1.1" 200 -
+10.60.0.4 - - [28/Nov/2026 15:37:05] "GET /metrics HTTP/1.1" 200 -
